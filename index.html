@@ -340,4 +340,53 @@
               badge.textContent = "UPDATE_READY";
               break;
             case appCache.OBSOLETE:
-              badge.textContent =
+              badge.textContent = "OBSOLETE";
+              break;
+            default:
+              badge.textContent = "READY";
+          }
+        }
+
+        updateStatusLabel();
+        appCache.addEventListener("checking", () => {
+          updateStatusLabel();
+          appendLog("[CACHE] Checking cache.appcache...");
+        });
+        appCache.addEventListener("downloading", () => {
+          updateStatusLabel();
+          appendLog("[CACHE] Downloading files for offline use...");
+        });
+        appCache.addEventListener("progress", (e) => {
+          if (e && e.loaded && e.total) {
+            appendLog("[CACHE] Progress: " + e.loaded + "/" + e.total);
+          }
+        });
+        appCache.addEventListener("cached", () => {
+          updateStatusLabel();
+          appendLog("[CACHE] Offline cache saved! You can disconnect internet now.");
+        });
+        appCache.addEventListener("noupdate", () => {
+          updateStatusLabel();
+          appendLog("[CACHE] Offline cache is up to date.");
+        });
+        appCache.addEventListener("updateready", () => {
+          updateStatusLabel();
+          try {
+            appCache.swapCache();
+            appendLog("[CACHE] New version cached. Reloading...");
+            location.reload();
+          } catch (e) {}
+        });
+        appCache.addEventListener("error", () => {
+          updateStatusLabel();
+          appendLog("[CACHE] Error caching files (check cache.appcache paths).");
+        });
+      })();
+
+      try {
+        const saved = localStorage.getItem("ps4_payload_choice") || "payload";
+        syncPayloadUI(saved);
+      } catch (e) {}
+    </script>
+  </body>
+</html>
