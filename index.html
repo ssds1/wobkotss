@@ -11,7 +11,6 @@
         --accent-pink: #ff0055;
         --accent-cyan: #00f0ff;
         --accent-yellow: #fcee0a;
-        --accent-blue: #1e88e5;
         --text-main: #e0e6ed;
         --border-dim: rgba(0, 240, 255, 0.2);
       }
@@ -24,7 +23,7 @@
         height: 100%;
         margin: 0;
         background-color: var(--bg-void);
-        background-image:
+        background-image: 
           linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
           linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
         background-size: 28px 28px;
@@ -45,11 +44,11 @@
         border: 1px solid var(--border-dim);
         border-left: 4px solid var(--accent-pink);
         clip-path: polygon(
-          0 0,
-          calc(100% - 24px) 0,
-          100% 24px,
-          100% 100%,
-          24px 100%,
+          0 0, 
+          calc(100% - 24px) 0, 
+          100% 24px, 
+          100% 100%, 
+          24px 100%, 
           0 calc(100% - 24px)
         );
         box-shadow: 0 0 40px rgba(255, 0, 85, 0.12), inset 0 0 25px rgba(0, 0, 0, 0.8);
@@ -115,7 +114,6 @@
 
       .btn-group {
         display: flex;
-        flex-wrap: wrap;
         gap: 8px;
       }
 
@@ -132,18 +130,6 @@
       .cyber-btn.active {
         border-color: var(--accent-yellow);
         color: var(--accent-yellow);
-      }
-
-      .cyber-btn.nexhen-btn {
-        background: var(--accent-blue);
-        color: #fff;
-        border-color: var(--accent-blue);
-        font-weight: bold;
-      }
-
-      .cyber-btn.nexhen-btn.active {
-        border-color: var(--accent-yellow);
-        box-shadow: 0 0 10px rgba(30, 136, 229, 0.7);
       }
 
       .pulse-indicator {
@@ -172,6 +158,7 @@
         background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.05), transparent 60%);
       }
 
+      /* تأثير خطوط المسح الخفيفة */
       .console-stage::after {
         content: "";
         position: absolute;
@@ -248,7 +235,6 @@
         <div class="btn-group">
           <button type="button" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          <button type="button" id="btn-nexhen-bin" class="cyber-btn nexhen-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
           <button type="button" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
@@ -287,28 +273,18 @@
         }
       } catch (e) {}
 
-      function normalizeChoice(choice) {
-        if (choice === "arabic" || choice === "nexHEN" || choice === "payload") {
-          return choice;
-        }
-        return "payload";
-      }
-
       function syncPayloadUI(choice) {
-        const normalized = normalizeChoice(choice);
+        const isArabic = choice === "arabic";
         const label = document.getElementById("active-payload-label");
         const btnPayload = document.getElementById("btn-payload-bin");
         const btnArabic = document.getElementById("btn-arabic-bin");
-        const btnNexhen = document.getElementById("btn-nexhen-bin");
-
-        if (label) label.textContent = `${normalized}.bin`;
-        if (btnPayload) btnPayload.classList.toggle("active", normalized === "payload");
-        if (btnArabic) btnArabic.classList.toggle("active", normalized === "arabic");
-        if (btnNexhen) btnNexhen.classList.toggle("active", normalized === "nexHEN");
+        if (label) label.textContent = isArabic ? "arabic.bin" : "payload.bin";
+        if (btnPayload) btnPayload.classList.toggle("active", !isArabic);
+        if (btnArabic) btnArabic.classList.toggle("active", isArabic);
       }
 
       function pickPayload(choice) {
-        const normalized = normalizeChoice(choice);
+        const normalized = choice === "arabic" ? "arabic" : "payload";
         try {
           localStorage.setItem("ps4_payload_choice", normalized);
         } catch (e) {}
@@ -316,13 +292,8 @@
           window.setPayloadChoice(normalized);
         }
         syncPayloadUI(normalized);
-        appendLog(`[OPT] Selected payload: ${normalized}.bin`);
+        appendLog("[OPT] Selected payload: " + (normalized === "arabic" ? "arabic.bin" : "payload.bin"));
       }
-
-      try {
-        const savedPayload = normalizeChoice(localStorage.getItem("ps4_payload_choice"));
-        syncPayloadUI(savedPayload);
-      } catch (e) {}
 
       function forceCacheUpdate() {
         const badge = document.getElementById("cache-badge");
@@ -369,26 +340,4 @@
               badge.textContent = "UPDATE_READY";
               break;
             case appCache.OBSOLETE:
-              badge.textContent = "OBSOLETE";
-              break;
-            default:
-              badge.textContent = "UNKNOWN";
-              break;
-          }
-        }
-
-        updateStatusLabel();
-        ["checking", "downloading", "progress", "noupdate", "cached", "updateready", "obsolete", "error"].forEach((ev) => {
-          appCache.addEventListener(ev, () => {
-            updateStatusLabel();
-            if (ev === "updateready") {
-              appendLog("[CACHE] New update ready. Reload page to apply.");
-            } else if (ev === "error") {
-              appendLog("[CACHE] Manifest update error.");
-            }
-          });
-        });
-      })();
-    </script>
-  </body>
-</html>
+              badge.textContent =
