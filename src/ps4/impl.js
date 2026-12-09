@@ -1,4 +1,4 @@
-Const MAIN_CORE = 7;
+const MAIN_CORE = 7;
 const syscalls = new Map();
 
 const k_proc_pid = 0xb0;
