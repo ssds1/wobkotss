@@ -115,6 +115,7 @@
       .btn-group {
         display: flex;
         gap: 8px;
+        flex-wrap: wrap;
       }
 
       .cyber-btn {
@@ -163,7 +164,6 @@
         background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.05), transparent 60%);
       }
 
-      /* تأثير خطوط المسح الخفيفة */
       .console-stage::after {
         content: "";
         position: absolute;
@@ -238,8 +238,13 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
+          <!-- الأزرار هنا -->
           <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
+          
+          <!-- زر nexHEN الجديد -->
+          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
+          
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
@@ -278,34 +283,39 @@
         }
       } catch (e) {}
 
+      // دالة تحديث الواجهة (تم جعلها ديناميكية لتدعم أي عدد من الأزرار)
       function syncPayloadUI(choice) {
-        const isArabic = choice === "arabic";
+        // إزالة التفعيل (active) من جميع الأزرار
+        document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+
+        // إضافة التفعيل للزر المختار
+        const activeBtn = document.getElementById('btn-' + choice + '-bin');
+        if (activeBtn) activeBtn.classList.add('active');
+
+        // تحديث النص العلوي
         const label = document.getElementById("active-payload-label");
-        const btnPayload = document.getElementById("btn-payload-bin");
-        const btnArabic = document.getElementById("btn-arabic-bin");
-        if (label) label.textContent = isArabic ? "arabic.bin" : "payload.bin";
-        if (btnPayload) btnPayload.classList.toggle("active", !isArabic);
-        if (btnArabic) btnArabic.classList.toggle("active", isArabic);
+        if (label) label.textContent = choice + ".bin";
       }
 
       function pickPayload(choice) {
-        const normalized = choice === "arabic" ? "arabic" : "payload";
         try {
-          localStorage.setItem("ps4_payload_choice", normalized);
+          localStorage.setItem("ps4_payload_choice", choice);
         } catch (e) {}
+        
         if (typeof window.setPayloadChoice === "function") {
-          window.setPayloadChoice(normalized);
+          window.setPayloadChoice(choice);
         }
+        
         try {
           window.dispatchEvent(new CustomEvent("payload-choice-changed", {
-            detail: {
-              choice: normalized,
-              file: normalized === "arabic" ? "arabic.bin" : "payload.bin"
-            }
+            detail: { choice: choice, file: choice + ".bin" }
           }));
         } catch (e) {}
-        syncPayloadUI(normalized);
-        appendLog("[OPT] Selected payload: " + (normalized === "arabic" ? "arabic.bin" : "payload.bin"));
+        
+        syncPayloadUI(choice);
+        appendLog("[OPT] Selected payload: " + choice + ".bin");
       }
 
       function forceCacheUpdate() {
@@ -337,51 +347,22 @@
         function updateStatusLabel() {
           if (!badge) return;
           switch (appCache.status) {
-            case appCache.UNCACHED:
-              badge.textContent = "UNCACHED";
-              break;
-            case appCache.IDLE:
-              badge.textContent = "CACHED_OK";
-              break;
-            case appCache.CHECKING:
-              badge.textContent = "CHECKING";
-              break;
-            case appCache.DOWNLOADING:
-              badge.textContent = "DOWNLOADING";
-              break;
-            case appCache.UPDATEREADY:
-              badge.textContent = "UPDATE_READY";
-              break;
-            case appCache.OBSOLETE:
-              badge.textContent = "OBSOLETE";
-              break;
-            default:
-              badge.textContent = "READY";
+            case appCache.UNCACHED: badge.textContent = "UNCACHED"; break;
+            case appCache.IDLE: badge.textContent = "CACHED_OK"; break;
+            case appCache.CHECKING: badge.textContent = "CHECKING"; break;
+            case appCache.DOWNLOADING: badge.textContent = "DOWNLOADING"; break;
+            case appCache.UPDATEREADY: badge.textContent = "UPDATE_READY"; break;
+            case appCache.OBSOLETE: badge.textContent = "OBSOLETE"; break;
+            default: badge.textContent = "READY";
           }
         }
 
         updateStatusLabel();
-        appCache.addEventListener("checking", () => {
-          updateStatusLabel();
-          appendLog("[CACHE] Checking cache.appcache...");
-        });
-        appCache.addEventListener("downloading", () => {
-          updateStatusLabel();
-          appendLog("[CACHE] Downloading files for offline use...");
-        });
-        appCache.addEventListener("progress", (e) => {
-          if (e && e.loaded && e.total) {
-            appendLog("[CACHE] Progress: " + e.loaded + "/" + e.total);
-          }
-        });
-        appCache.addEventListener("cached", () => {
-          updateStatusLabel();
-          appendLog("[CACHE] Offline cache saved! You can disconnect internet now.");
-        });
-        appCache.addEventListener("noupdate", () => {
-          updateStatusLabel();
-          appendLog("[CACHE] Offline cache is up to date.");
-        });
+        appCache.addEventListener("checking", () => { updateStatusLabel(); appendLog("[CACHE] Checking cache.appcache..."); });
+        appCache.addEventListener("downloading", () => { updateStatusLabel(); appendLog("[CACHE] Downloading files for offline use..."); });
+        appCache.addEventListener("progress", (e) => { if (e && e.loaded && e.total) appendLog("[CACHE] Progress: " + e.loaded + "/" + e.total); });
+        appCache.addEventListener("cached", () => { updateStatusLabel(); appendLog("[CACHE] Offline cache saved! You can disconnect internet now."); });
+        appCache.addEventListener("noupdate", () => { updateStatusLabel(); appendLog("[CACHE] Offline cache is up to date."); });
         appCache.addEventListener("updateready", () => {
           updateStatusLabel();
           try {
@@ -390,12 +371,10 @@
             location.reload();
           } catch (e) {}
         });
-        appCache.addEventListener("error", () => {
-          updateStatusLabel();
-          appendLog("[CACHE] Error caching files (check cache.appcache paths).");
-        });
+        appCache.addEventListener("error", () => { updateStatusLabel(); appendLog("[CACHE] Error caching files (check cache.appcache paths)."); });
       })();
 
+      // عند فتح الصفحة، قم بتحميل الاختيار المحفوظ سابقاً
       try {
         const saved = localStorage.getItem("ps4_payload_choice") || "payload";
         syncPayloadUI(saved);
