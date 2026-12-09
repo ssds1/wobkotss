@@ -238,9 +238,13 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <!-- الأزرار الأساسية فقط بدون nexHEN -->
+          <!-- الأزرار هنا -->
           <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
+          
+          <!-- زر nexHEN الجديد -->
+          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
+          
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
@@ -279,6 +283,7 @@
         }
       } catch (e) {}
 
+      // دالة تحديث الواجهة
       function syncPayloadUI(choice) {
         document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
           btn.classList.remove('active');
