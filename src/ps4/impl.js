@@ -155,12 +155,10 @@ async function post_jailbreak() {
 }
 
 async function load_bin() {
-  // هذا الجزء يقرأ الحمولة التي تختارها من الأزرار
   const selectedFile =
     typeof window.getSelectedPayloadFile === 'function'
       ? window.getSelectedPayloadFile()
-      : (localStorage.getItem("ps4_payload_choice") || 'payload.bin');
-      
+      : 'payload.bin';
   const payloadPath = `src/ps4/${selectedFile}`;
   logger.info(`Loading payload binary: ${payloadPath}`);
 
@@ -209,7 +207,6 @@ const impl_map = {
       k_sysent_661: 0x1107f00,
       k_evf_cv_desc: 0x7f6f27,
       k_jmp_qword_ptr_rsi: 0x4c7ad,
-
       k_shellcode:
         'uYIAAMAPMkjB4iCJwEgJwkiNikD+//8PIMBIJf///v8PIsC46wAAAL7rAAAAv+sAAABBuOsAAABBuesEAABBupDp//9IgcLtxQQAZomBdGhiAMaBzQoAAOvGgf0TJwDrxoFBFCcA68aBvRQnAOvGgQEVJwDrxoGtFicA68aBXRsnAOvGgS0cJwDrZomxX3FiAMeBkAQAAAAAAADGgcIEAADrZom5uQQAAGZEiYG1BAAAxoEGGgAA62ZEiYmLCwgAZkSJkcSuIwDGgX+2IwDrx4FAGyIASDHAw8aBKmMWADfGgS1jFgA3x4EgBRABAgAAAEiJkSgFEAHHgUwFEAEBAAAADyDASA0AAAEADyLADyDASCX///7/DyLAuOsGAABBu+tIAAAx0jH2ZomBQ1pBAL8BAAAASLhBg7+gBAAAAEG4AQAAAEiJgUtaQQC4BAAAAEG5SYv//2aJgV1aQQC4BAAAAGaJgWpaQQC4BQAAAGaJgYJaQQC4BQAAAGZEiZkBWkEAx4FZWkEASYuH0MaBX1pBAADHgWZaQQBJi7ewxoFsWkEAAMeBflpBAEmLh0DGgYRaQQAAx4GLWkEASYu3IGaJgY9aQQDGgZFaQQAAx4GjWkEASY2/wGaJkadaQQDGgalaQQAAx4GvWkEASY2/4GaJsbNaQQDGgbVaQQAAx4HCWkEASY2/AGaJucZaQQDGgchaQQAAx4HOWkEASY2/IGZEiYHSWkEAxoHUWkEAAGZEiYnfWkEAxoHhWkEA/w8gwEgNAAABAA8iwDHAww==',
     },
@@ -308,44 +305,4 @@ const impl_map = {
     0: {
       k_jmp_qword_ptr_rsi: 0x250be,
       k_shellcode:
-        'uYIAAMAPMkjB4iCJwEgJwkiNikD+//8PIMBIJf///v8PIsC46wQAAL7rBAAAv5Dp//9BuOsAAABmiYFDehsAuOsEAABBuesAAABBuusAAABmiYFcyy8AQbvrAAAAuJDp//9IgcL+TgIAZomxU3obAGaJuXN6GwBmRImBhIZiAMaBzQoAAOvGgZ3XKwDrxoHh1ysA68aBXdgrAOvGgaHYKwDrxoFN2isA68aB/d4rAOvGgc3fKwDrZkSJiW+PYgDHgZAEAAAAAAAAxoHCBAAA62ZEiZG5BAAAZkSJmbUEAADGgcYfOQDrZomBBHUbAMeBuHobAJDpPAHHgcDjOwBIMcDDxoHaqh8AN8aB3aofADfHgYAtEAECAAAASImRiC0QAceBrC0QAQEAAAAPIMBIDQAAAQAPIsAxwMM=',
-    },
-    2: {
-      k_kl_lock: 0xe6c30,
-      k_jmp_qword_ptr_rsi: 0xcf3f44,
-      k_shellcode:
-        'uYIAAMAPMkjB4iCJwEgJwkiNikD+//8PIMBIJf///v8PIsC46wQAAL7rBAAAv5Dp//9BuOsAAABmiYFjfBsAuOsEAABBuesAAABBuusAAABmiYG8zi8AQbvrAAAAuJDp//9IgcIboXwAZomxc3wbAGaJuZN8GwBmRImBBItiAMaBzQoAAOvGgZ3aKwDrxoHh2isA68aBXdsrAOvGgaHbKwDrxoFN3SsA68aB/eErAOvGgc3iKwDrZkSJie+TYgDHgZAEAAAAAAAAxoHCBAAA62ZEiZG5BAAAZkSJmbUEAADGgTYjOQDrZomBJHcbAMeB2HwbAJDpPAHHgZDnOwBIMcDDxoHarh8AN8aB3a4fADfHgYAtEAECAAAASImRiC0QAceBrC0QAQEAAAAPIMBIDQAAAQAPIsAxwMM=',
-    },
-  },
-};
-
-const impl_cache = new Map();
-const impl = new Proxy(impl_map, {
-  get(target, prop) {
-    if (impl_cache.has(prop)) {
-      return impl_cache.get(prop);
-    }
-
-    for (let major = version.major; major >= 0; major--) {
-      if (major in target) {
-        const minor_max = major === version.major ? version.minor : 0xff;
-
-        for (let minor = minor_max; minor >= 0; minor--) {
-          if (minor in target[major] && prop in target[major][minor]) {
-            const value = target[major][minor][prop];
-            if (value === null) {
-              throw new Error(`${prop} is not supported for ${version}`);
-            }
-
-            if (value !== undefined) {
-              impl_cache.set(prop, value);
-              return value;
-            }
-          }
-        }
-      }
-    }
-
-    throw new Error(`${version} has no ${prop} !!`);
-  },
-});
+        'uYIAAMAPMkjB4iCJwEgJwkiNikD+//8PIMBIJf///
