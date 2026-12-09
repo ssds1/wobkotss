@@ -238,12 +238,9 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <!-- الأزرار هنا -->
+          <!-- الأزرار الأساسية فقط -->
           <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          
-          <!-- زر nexHEN الجديد -->
-          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
           
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
@@ -283,18 +280,14 @@
         }
       } catch (e) {}
 
-      // دالة تحديث الواجهة (تم جعلها ديناميكية لتدعم أي عدد من الأزرار)
       function syncPayloadUI(choice) {
-        // إزالة التفعيل (active) من جميع الأزرار
         document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
           btn.classList.remove('active');
         });
 
-        // إضافة التفعيل للزر المختار
         const activeBtn = document.getElementById('btn-' + choice + '-bin');
         if (activeBtn) activeBtn.classList.add('active');
 
-        // تحديث النص العلوي
         const label = document.getElementById("active-payload-label");
         if (label) label.textContent = choice + ".bin";
       }
@@ -374,7 +367,6 @@
         appCache.addEventListener("error", () => { updateStatusLabel(); appendLog("[CACHE] Error caching files (check cache.appcache paths)."); });
       })();
 
-      // عند فتح الصفحة، قم بتحميل الاختيار المحفوظ سابقاً
       try {
         const saved = localStorage.getItem("ps4_payload_choice") || "payload";
         syncPayloadUI(saved);
