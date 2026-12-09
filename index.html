@@ -291,6 +291,14 @@
         if (typeof window.setPayloadChoice === "function") {
           window.setPayloadChoice(normalized);
         }
+        try {
+          window.dispatchEvent(new CustomEvent("payload-choice-changed", {
+            detail: {
+              choice: normalized,
+              file: normalized === "arabic" ? "arabic.bin" : "payload.bin"
+            }
+          }));
+        } catch (e) {}
         syncPayloadUI(normalized);
         appendLog("[OPT] Selected payload: " + (normalized === "arabic" ? "arabic.bin" : "payload.bin"));
       }
@@ -389,4 +397,4 @@
       } catch (e) {}
     </script>
   </body>
-</html> 
+</html>
