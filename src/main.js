@@ -21,6 +21,34 @@ const logger = {
   },
 };
 
+function getSelectedPayloadChoice() {
+  try {
+    const val = localStorage.getItem('ps4_payload_choice');
+    return val === 'arabic' ? 'arabic' : 'payload';
+  } catch (e) {
+    return 'payload';
+  }
+}
+
+function getSelectedPayloadFile() {
+  return getSelectedPayloadChoice() === 'arabic' ? 'arabic.bin' : 'payload.bin';
+}
+
+window.getSelectedPayloadChoice = getSelectedPayloadChoice;
+window.getSelectedPayloadFile = getSelectedPayloadFile;
+window.setPayloadChoice = function (choice) {
+  const normalized = choice === 'arabic' ? 'arabic' : 'payload';
+  try {
+    localStorage.setItem('ps4_payload_choice', normalized);
+  } catch (e) {}
+  logger.info(`Active payload set to: ${normalized === 'arabic' ? 'arabic.bin' : 'payload.bin'}`);
+};
+
+window.addEventListener('payload-choice-changed', (e) => {
+  const file = e && e.detail && e.detail.file ? e.detail.file : getSelectedPayloadFile();
+  logger.debug(`Payload switch event received -> ${file}`);
+});
+
 window.onerror = function (message, source, line, column, error) {
   let msg = message;
 
@@ -70,6 +98,8 @@ async function load_file(src) {
 }
 
 async function main() {
+  logger.info(`Selected payload on boot: ${getSelectedPayloadFile()}`);
+
   await load_script('src/misc.js');
 
   version.init();
