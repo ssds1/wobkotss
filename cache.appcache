@@ -11,7 +11,6 @@ src/ps4/impl.js
 src/ps4/afterglow.js
 src/ps4/payload.bin
 src/ps4/arabic.bin
-src/ps4/nexHEN.bin
 
 NETWORK:
 *
