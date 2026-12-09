@@ -127,6 +127,11 @@
         cursor: pointer;
       }
 
+      .cyber-btn:focus {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 1px;
+      }
+
       .cyber-btn.active {
         border-color: var(--accent-yellow);
         color: var(--accent-yellow);
@@ -233,9 +238,9 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <button type="button" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
-          <button type="button" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          <button type="button" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
+          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
+          <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
+          <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
 
