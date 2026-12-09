@@ -21,34 +21,6 @@ const logger = {
   },
 };
 
-function getSelectedPayloadChoice() {
-  try {
-    const val = localStorage.getItem('ps4_payload_choice');
-    if (val === 'arabic' || val === 'payload') return val;
-  } catch (e) {}
-  return window.__WOBKOT_MEMORY_CHOICE__ === 'arabic' ? 'arabic' : 'payload';
-}
-
-function getSelectedPayloadFile() {
-  return getSelectedPayloadChoice() === 'arabic' ? 'arabic.bin' : 'payload.bin';
-}
-
-window.getSelectedPayloadChoice = getSelectedPayloadChoice;
-window.getSelectedPayloadFile = getSelectedPayloadFile;
-window.setPayloadChoice = function (choice) {
-  const normalized = choice === 'arabic' ? 'arabic' : 'payload';
-  window.__WOBKOT_MEMORY_CHOICE__ = normalized;
-  try {
-    localStorage.setItem('ps4_payload_choice', normalized);
-  } catch (e) {}
-  logger.info(`Active payload set to: ${normalized === 'arabic' ? 'arabic.bin' : 'payload.bin'}`);
-};
-
-window.addEventListener('payload-choice-changed', (e) => {
-  const file = e && e.detail && e.detail.file ? e.detail.file : getSelectedPayloadFile();
-  logger.debug(`Payload switch event received -> ${file}`);
-});
-
 window.onerror = function (message, source, line, column, error) {
   let msg = message;
 
@@ -97,64 +69,27 @@ async function load_file(src) {
   return new Uint8Array(buf);
 }
 
-let isExploitRunning = false;
-
-async function runPayloadFlow() {
-  if (isExploitRunning) {
-    logger.info('Exploit flow is already running...');
-    return;
-  }
-
-  isExploitRunning = true;
-  const selectedFile = getSelectedPayloadFile();
-  logger.info(`Starting flow with payload: ${selectedFile}`);
-
-  try {
-    if (!window.version) {
-      await load_script('src/misc.js');
-      version.init();
-    }
-
-    if (version.console === 4 && typeof window.ps4_impl_loaded === 'undefined') {
-      await load_script('src/ps4/impl.js');
-      window.ps4_impl_loaded = true;
-    } else if (version.console === 5 && typeof window.ps5_impl_loaded === 'undefined') {
-      await load_script('src/ps5/impl.js');
-      window.ps5_impl_loaded = true;
-    }
-
-    if (typeof window.userland_main === 'function') {
-      await userland_main();
-    } else {
-      await load_script('src/userland.js');
-      if (typeof window.userland_main === 'function') {
-        await userland_main();
-      }
-    }
-
-    if (typeof window.kernel_main === 'function') {
-      await kernel_main();
-    } else {
-      await load_script('src/kernel.js');
-      if (typeof window.kernel_main === 'function') {
-        await kernel_main();
-      }
-    }
-
-    fetch('http://127.0.0.1:9021/x?uri=' + encodeURIComponent('file:///data/payloads/pldmgr.elf'), { mode: 'no-cors' });
-    logger.info(`Finished flow for ${selectedFile}`);
-  } catch (err) {
-    logger.error(err && err.stack ? err.stack : String(err));
-  } finally {
-    isExploitRunning = false;
-  }
-}
-
-window.runPayloadFlow = runPayloadFlow;
-
 async function main() {
-  logger.info(`Selected payload on boot: ${getSelectedPayloadFile()}`);
-  await runPayloadFlow();
+  await load_script('src/misc.js');
+
+  version.init();
+
+  switch (version.console) {
+    case 4:
+      await load_script('src/ps4/impl.js');
+      break;
+    case 5:
+      await load_script('src/ps5/impl.js');
+      break;
+    default:
+      throw new Error(`Unsupported console ${version.console}`);
+  }
+
+  await load_script('src/userland.js');
+  await userland_main();
+
+  await load_script('src/kernel.js');
+  await kernel_main();
 }
 
 logger.init();
