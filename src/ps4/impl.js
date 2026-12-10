@@ -162,7 +162,7 @@ if (typeof window.getSelectedPayloadFile === 'function') {
   selectedFile = localStorage.getItem("ps4_payload_choice");
 }
 
-if (!selectedFile.endsWith('.bin')) {
+if (!selectedFile.endsWith('.bin') && !selectedFile.endsWith('.elf')) {
   selectedFile += '.bin';
 }
 
