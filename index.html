@@ -138,6 +138,20 @@
         color: var(--accent-yellow);
       }
 
+      /* --- ألوان الأزرار المخصصة --- */
+      #btn-payload-bin { border-color: #00a8ff; color: #00a8ff; }
+      #btn-payload-bin.active { background: rgba(0, 168, 255, 0.2); box-shadow: 0 0 10px #00a8ff; color: #fff; border-color: #00a8ff; }
+
+      #btn-arabic-bin { border-color: #ff0055; color: #ff0055; }
+      #btn-arabic-bin.active { background: rgba(255, 0, 85, 0.2); box-shadow: 0 0 10px #ff0055; color: #fff; border-color: #ff0055; }
+
+      #btn-nexHEN-bin { border-color: #00ff00; color: #00ff00; }
+      #btn-nexHEN-bin.active { background: rgba(0, 255, 0, 0.2); box-shadow: 0 0 10px #00ff00; color: #fff; border-color: #00ff00; }
+
+      #btn-goldhen-bin { border-color: #ffcc00; color: #ffcc00; }
+      #btn-goldhen-bin.active { background: rgba(255, 204, 0, 0.2); box-shadow: 0 0 10px #ffcc00; color: #fff; border-color: #ffcc00; }
+      /* --------------------------- */
+
       .pulse-indicator {
         display: inline-flex;
         align-items: center;
@@ -238,11 +252,8 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <!-- الأزرار هنا -->
           <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          
-          <!-- زر nexHEN الجديد -->
           <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
           
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
@@ -283,7 +294,6 @@
         }
       } catch (e) {}
 
-      // دالة تحديث الواجهة
       function syncPayloadUI(choice) {
         document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
           btn.classList.remove('active');
