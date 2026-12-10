@@ -148,8 +148,8 @@
       #btn-nexHEN-bin { border-color: #00ff00; color: #00ff00; }
       #btn-nexHEN-bin.active { background: rgba(0, 255, 0, 0.2); box-shadow: 0 0 10px #00ff00; color: #fff; border-color: #00ff00; }
 
-      #btn-goldhen-bin { border-color: #ffcc00; color: #ffcc00; }
-      #btn-goldhen-bin.active { background: rgba(255, 204, 0, 0.2); box-shadow: 0 0 10px #ffcc00; color: #fff; border-color: #ffcc00; }
+      #btn-nexHEN-elf { border-color: #00f0ff; color: #00f0ff; }
+      #btn-nexHEN-elf.active { background: rgba(0, 240, 255, 0.2); box-shadow: 0 0 10px #00f0ff; color: #fff; border-color: #00f0ff; }
       /* --------------------------- */
 
       .pulse-indicator {
@@ -254,7 +254,10 @@
         <div class="btn-group">
           <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
+          
+          <!-- أزرار nexHEN -->
           <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
+          <button type="button" tabindex="0" id="btn-nexHEN-elf" class="cyber-btn" onclick="pickPayload('nexHEN-PS4.elf')">nexHEN (ELF)</button>
           
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
@@ -299,11 +302,25 @@
           btn.classList.remove('active');
         });
 
-        const activeBtn = document.getElementById('btn-' + choice + '-bin');
+        // تحديد الزر المناسب بناءً على القيمة
+        let activeBtnId = 'btn-' + choice + '-bin';
+        if (choice === 'nexHEN-PS4.elf') {
+          activeBtnId = 'btn-nexHEN-elf';
+        } else if (choice === 'payload' || choice === 'arabic' || choice === 'nexHEN') {
+          activeBtnId = 'btn-' + choice + '-bin';
+        }
+
+        const activeBtn = document.getElementById(activeBtnId);
         if (activeBtn) activeBtn.classList.add('active');
 
         const label = document.getElementById("active-payload-label");
-        if (label) label.textContent = choice + ".bin";
+        if (label) {
+          if (choice.endsWith('.elf')) {
+             label.textContent = choice;
+          } else {
+             label.textContent = choice + ".bin";
+          }
+        }
       }
 
       function pickPayload(choice) {
@@ -317,12 +334,17 @@
         
         try {
           window.dispatchEvent(new CustomEvent("payload-choice-changed", {
-            detail: { choice: choice, file: choice + ".bin" }
+            detail: { choice: choice }
           }));
         } catch (e) {}
         
         syncPayloadUI(choice);
-        appendLog("[OPT] Selected payload: " + choice + ".bin");
+        
+        if (choice.endsWith('.elf')) {
+            appendLog("[OPT] Selected payload: " + choice);
+        } else {
+            appendLog("[OPT] Selected payload: " + choice + ".bin");
+        }
       }
 
       function forceCacheUpdate() {
