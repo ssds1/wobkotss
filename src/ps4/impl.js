@@ -155,7 +155,21 @@ async function post_jailbreak() {
 }
 
 async function load_bin() {
-  const bin_u8 = await load_file('src/ps4/payload.bin');
+let selectedFile = 'payload.bin';
+if (typeof window.getSelectedPayloadFile === 'function') {
+  selectedFile = window.getSelectedPayloadFile();
+} else if (typeof localStorage !== 'undefined' && localStorage.getItem("ps4_payload_choice")) {
+  selectedFile = localStorage.getItem("ps4_payload_choice");
+}
+
+if (!selectedFile.endsWith('.bin')) {
+  selectedFile += '.bin';
+}
+
+const payloadPath = `src/ps4/${selectedFile}`;
+logger.info(`Loading payload binary: ${payloadPath}`);
+
+const bin_u8 = await load_file(payloadPath);
 
   const size = bin_u8.length.alignUp(PAGE_SIZE);
   const prot = PROT_READ | PROT_WRITE | PROT_EXEC;
