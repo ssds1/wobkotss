@@ -79,7 +79,19 @@ function patch_proc(p, kp) {
 
 async function post_jailbreak() {
   const kexp_u8 = await load_file('src/ps5/kexp.bin');
-  const elfldr_u8 = await load_file('src/ps5/elfldr.elf');
+  
+  let selectedFile = typeof window.getSelectedPayloadFile === 'function' 
+    ? window.getSelectedPayloadFile() 
+    : (localStorage.getItem("ps5_payload_choice") || 'elfldr.elf');
+    
+  if (!selectedFile.endsWith('.elf') && !selectedFile.endsWith('.bin')) {
+    selectedFile += '.elf';
+  }
+  
+  const payloadPath = `src/ps5/${selectedFile}`;
+  logger.info(`Loading payload binary: ${payloadPath}`);
+  
+  const elfldr_u8 = await load_file(payloadPath);
 
   const kexp_addr = kexp_u8.buffer.data();
   const kexp_page_size = kexp_u8.length.alignUp(PAGE_SIZE);
