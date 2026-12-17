@@ -148,8 +148,8 @@
       #btn-nexHEN-bin { border-color: #00ff00; color: #00ff00; }
       #btn-nexHEN-bin.active { background: rgba(0, 255, 0, 0.2); box-shadow: 0 0 10px #00ff00; color: #fff; border-color: #00ff00; }
 
-      #btn-goldhen-bin { border-color: #ffcc00; color: #ffcc00; }
-      #btn-goldhen-bin.active { background: rgba(255, 204, 0, 0.2); box-shadow: 0 0 10px #ffcc00; color: #fff; border-color: #ffcc00; }
+      #btn-nexHEN-elf { border-color: #b026ff; color: #b026ff; }
+      #btn-nexHEN-elf.active { background: rgba(176, 38, 255, 0.2); box-shadow: 0 0 10px #b026ff; color: #fff; border-color: #b026ff; }
       /* --------------------------- */
 
       .pulse-indicator {
@@ -252,10 +252,10 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
-          <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
-          
+          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload', 'payload.bin')">payload.bin</button>
+          <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic', 'arabic.bin')">arabic.bin</button>
+          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN', 'nexHEN.bin')">nexHEN.bin</button>
+          <button type="button" tabindex="0" id="btn-nexHEN-elf" class="cyber-btn" onclick="pickPayload('nexHEN-PS4', 'nexHEN-PS4.elf')">nexHEN-PS4.elf</button>
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
@@ -294,35 +294,41 @@
         }
       } catch (e) {}
 
-      function syncPayloadUI(choice) {
+      function syncPayloadUI(choice, fileName) {
+        const file = fileName || (choice + ".bin");
         document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
           btn.classList.remove('active');
         });
 
-        const activeBtn = document.getElementById('btn-' + choice + '-bin');
+        let activeBtn = document.getElementById('btn-' + choice + '-bin');
+        if (!activeBtn && file.endsWith('.elf')) {
+          activeBtn = document.getElementById('btn-nexHEN-elf');
+        }
         if (activeBtn) activeBtn.classList.add('active');
 
         const label = document.getElementById("active-payload-label");
-        if (label) label.textContent = choice + ".bin";
+        if (label) label.textContent = file;
       }
 
-      function pickPayload(choice) {
+      function pickPayload(choice, fileName) {
+        const file = fileName || (choice + ".bin");
         try {
           localStorage.setItem("ps4_payload_choice", choice);
+          localStorage.setItem("ps4_payload_file", file);
         } catch (e) {}
-        
+
         if (typeof window.setPayloadChoice === "function") {
           window.setPayloadChoice(choice);
         }
-        
+
         try {
           window.dispatchEvent(new CustomEvent("payload-choice-changed", {
-            detail: { choice: choice, file: choice + ".bin" }
+            detail: { choice: choice, file: file }
           }));
         } catch (e) {}
-        
-        syncPayloadUI(choice);
-        appendLog("[OPT] Selected payload: " + choice + ".bin");
+
+        syncPayloadUI(choice, file);
+        appendLog("[OPT] Selected payload: " + file);
       }
 
       function forceCacheUpdate() {
@@ -382,8 +388,9 @@
       })();
 
       try {
-        const saved = localStorage.getItem("ps4_payload_choice") || "payload";
-        syncPayloadUI(saved);
+        const savedChoice = localStorage.getItem("ps4_payload_choice") || "payload";
+        const savedFile = localStorage.getItem("ps4_payload_file") || (savedChoice + ".bin");
+        syncPayloadUI(savedChoice, savedFile);
       } catch (e) {}
     </script>
   </body>
