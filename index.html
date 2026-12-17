@@ -133,7 +133,7 @@
         outline-offset: 1px;
       }
 
-      .payload-btn.active {
+      .cyber-btn.active {
         border-color: var(--accent-yellow);
         color: var(--accent-yellow);
       }
@@ -233,31 +233,6 @@
         color: var(--accent-yellow);
       }
     </style>
-    <script>
-      // تهيئة الاختيار مبكراً قبل تحميل src/main.js
-      window.__selectedPayload = "payload";
-
-      window.getSelectedPayloadFile = function () {
-        try {
-          if (typeof localStorage !== "undefined") {
-            const stored = localStorage.getItem("ps4_payload_choice");
-            if (stored) return stored;
-          }
-        } catch (e) {}
-        return window.__selectedPayload || "payload";
-      };
-
-      window.setPayloadChoice = function (choice) {
-        if (!choice) return;
-        const cleanChoice = String(choice).replace(/\.(bin|elf)$/i, "");
-        window.__selectedPayload = cleanChoice;
-        try {
-          if (typeof localStorage !== "undefined") {
-            localStorage.setItem("ps4_payload_choice", cleanChoice);
-          }
-        } catch (e) {}
-      };
-    </script>
     <script src="src/main.js" defer></script>
   </head>
   <body>
@@ -277,11 +252,10 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">payload.bin</strong></span>
         <div class="btn-group">
-          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn payload-btn active" onclick="pickPayload('payload')">payload.bin</button>
-          <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn payload-btn" onclick="pickPayload('arabic')">arabic.bin</button>
-          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn payload-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
-          <button type="button" tabindex="0" id="btn-goldhen-bin" class="cyber-btn payload-btn" onclick="pickPayload('goldhen')">goldhen.bin</button>
-
+          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn active" onclick="pickPayload('payload')">payload.bin</button>
+          <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic')">arabic.bin</button>
+          <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN')">nexHEN.bin</button>
+          
           <button type="button" tabindex="0" id="btn-update-cache" class="cyber-btn" onclick="forceCacheUpdate()">UPDATE CACHE</button>
         </div>
       </div>
@@ -311,39 +285,44 @@
       try {
         const ua = navigator.userAgent || "";
         const badge = document.getElementById("ua-badge");
-        if (badge) {
-          if (/PlayStation 5/i.test(ua)) {
-            badge.textContent = "AGENT: PS5_OK";
-          } else if (/PlayStation 4/i.test(ua)) {
-            badge.textContent = "AGENT: PS4_OK";
-          } else {
-            badge.textContent = "AGENT: BROWSER";
-          }
+        if (/PlayStation 5/i.test(ua)) {
+          badge.textContent = "AGENT: PS5_OK";
+        } else if (/PlayStation 4/i.test(ua)) {
+          badge.textContent = "AGENT: PS4_OK";
+        } else {
+          badge.textContent = "AGENT: BROWSER";
         }
       } catch (e) {}
 
       function syncPayloadUI(choice) {
-        const cleanChoice = String(choice || "payload").replace(/\.(bin|elf)$/i, "");
-        document.querySelectorAll(".payload-btn").forEach((btn) => {
-          btn.classList.remove("active");
+        document.querySelectorAll('.btn-group .cyber-btn').forEach(btn => {
+          btn.classList.remove('active');
         });
 
-        const activeBtn = document.getElementById("btn-" + cleanChoice + "-bin");
-        if (activeBtn) {
-          activeBtn.classList.add("active");
-        }
+        const activeBtn = document.getElementById('btn-' + choice + '-bin');
+        if (activeBtn) activeBtn.classList.add('active');
 
         const label = document.getElementById("active-payload-label");
-        if (label) {
-          label.textContent = cleanChoice + ".bin";
-        }
+        if (label) label.textContent = choice + ".bin";
       }
 
       function pickPayload(choice) {
-        const cleanChoice = String(choice || "payload").replace(/\.(bin|elf)$/i, "");
-        window.setPayloadChoice(cleanChoice);
-        syncPayloadUI(cleanChoice);
-        appendLog("[OPT] Selected payload: " + cleanChoice + ".bin (will be loaded by load_bin)");
+        try {
+          localStorage.setItem("ps4_payload_choice", choice);
+        } catch (e) {}
+        
+        if (typeof window.setPayloadChoice === "function") {
+          window.setPayloadChoice(choice);
+        }
+        
+        try {
+          window.dispatchEvent(new CustomEvent("payload-choice-changed", {
+            detail: { choice: choice, file: choice + ".bin" }
+          }));
+        } catch (e) {}
+        
+        syncPayloadUI(choice);
+        appendLog("[OPT] Selected payload: " + choice + ".bin");
       }
 
       function forceCacheUpdate() {
@@ -358,8 +337,6 @@
             window.applicationCache.update();
             if (badge) badge.textContent = "UPDATING";
             appendLog("[CACHE] Checking for manifest updates...");
-          } else {
-            appendLog("[CACHE] Manifest is UNCACHED.");
           }
         } catch (e) {
           appendLog("[CACHE] Update error: " + e.message);
@@ -404,7 +381,10 @@
         appCache.addEventListener("error", () => { updateStatusLabel(); appendLog("[CACHE] Error caching files (check cache.appcache paths)."); });
       })();
 
-      syncPayloadUI(window.getSelectedPayloadFile());
+      try {
+        const saved = localStorage.getItem("ps4_payload_choice") || "payload";
+        syncPayloadUI(saved);
+      } catch (e) {}
     </script>
   </body>
 </html>
