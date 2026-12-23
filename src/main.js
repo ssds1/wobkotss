@@ -69,37 +69,6 @@ async function load_file(src) {
   return new Uint8Array(buf);
 }
 
-/* ✅ يخلي الواجهة تختار payload يدوياً (ماكايشغلش payload.bin تلقائياً) */
-function pickPayload(choice, fileName) {
-  const file = fileName || (choice + ".bin");
-  try {
-    localStorage.setItem("ps4_payload_choice", choice);
-    localStorage.setItem("ps4_payload_file", file);
-    sessionStorage.setItem("ps4_payload_picked", "1");
-  } catch (e) {}
-
-  try {
-    window.dispatchEvent(new CustomEvent("payload-choice-changed", {
-      detail: { choice: choice, file: file }
-    }));
-  } catch (e) {}
-
-  if (typeof logger !== "undefined" && logger.info) {
-    logger.info("[OPT] Selected payload: " + file);
-  }
-}
-
-/* ✅ الواجهة كاتقرا الملف المختار (ولا null إلا ما اختارش) */
-window.getSelectedPayloadFile = function () {
-  try {
-    if (typeof sessionStorage !== "undefined" &&
-        sessionStorage.getItem("ps4_payload_picked") === "1") {
-      return localStorage.getItem("ps4_payload_file") || null;
-    }
-  } catch (e) {}
-  return null;
-};
-
 async function main() {
   await load_script('src/misc.js');
 
