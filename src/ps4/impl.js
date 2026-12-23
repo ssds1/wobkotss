@@ -154,17 +154,65 @@ async function post_jailbreak() {
   await load_bin();
 }
 
-async function load_bin() {
-  let selectedFile = 'payload.bin';
+/* ✅ ينتظر المستخدم يختار payload من الواجهة */
+function waitForPayloadSelection(timeoutMs = 5 * 60 * 1000) {
+  return new Promise((resolve) => {
+    let current = null;
+    if (typeof window.getSelectedPayloadFile === "function") {
+      current = window.getSelectedPayloadFile();
+    }
+    if (current) {
+      resolve(current);
+      return;
+    }
 
-  if (typeof window.getSelectedPayloadFile === 'function') {
+    let done = false;
+    const finish = (file) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("payload-choice-changed", onChoice);
+      clearTimeout(timer);
+      resolve(file);
+    };
+    const onChoice = (ev) => {
+      const d = (ev && ev.detail) || {};
+      let file = d.file || null;
+      if (!file && d.choice) file = d.choice;
+      if (file && !file.endsWith(".bin") && !file.endsWith(".elf")) {
+        file += ".bin";
+      }
+      finish(file);
+    };
+
+    window.addEventListener("payload-choice-changed", onChoice);
+
+    const timer = setTimeout(() => {
+      finish(null);
+    }, timeoutMs);
+  });
+}
+
+async function load_bin() {
+  let selectedFile = null;
+
+  if (typeof window.getSelectedPayloadFile === "function") {
     selectedFile = window.getSelectedPayloadFile();
-  } else if (typeof localStorage !== 'undefined' && localStorage.getItem("ps4_payload_choice")) {
-    selectedFile = localStorage.getItem("ps4_payload_choice");
+  } else if (typeof localStorage !== "undefined") {
+    selectedFile = localStorage.getItem("ps4_payload_file")
+                || localStorage.getItem("ps4_payload_choice");
   }
 
-  if (!selectedFile.endsWith('.bin')) {
-    selectedFile += '.bin';
+  if (!selectedFile) {
+    logger.info("Waiting for user to select a payload...");
+    selectedFile = await waitForPayloadSelection();
+  }
+  if (!selectedFile) {
+    logger.error("No payload selected (timeout). Skipping load_bin().");
+    return;
+  }
+
+  if (!selectedFile.endsWith(".bin") && !selectedFile.endsWith(".elf")) {
+    selectedFile += ".bin";
   }
 
   const payloadPath = `src/ps4/${selectedFile}`;
