@@ -154,22 +154,69 @@ async function post_jailbreak() {
   await load_bin();
 }
 
+/* ✅ ينتظر المستخدم يختار payload من الواجهة */
+function waitForPayloadSelection(timeoutMs = 5 * 60 * 1000) {
+  return new Promise((resolve) => {
+    let current = null;
+    if (typeof window.getSelectedPayloadFile === "function") {
+      current = window.getSelectedPayloadFile();
+    }
+    if (current) {
+      resolve(current);
+      return;
+    }
+
+    let done = false;
+    const finish = (file) => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("payload-choice-changed", onChoice);
+      clearTimeout(timer);
+      resolve(file);
+    };
+    const onChoice = (ev) => {
+      const d = (ev && ev.detail) || {};
+      let file = d.file || null;
+      if (!file && d.choice) file = d.choice;
+      if (file && !file.endsWith(".bin") && !file.endsWith(".elf")) {
+        file += ".bin";
+      }
+      finish(file);
+    };
+
+    window.addEventListener("payload-choice-changed", onChoice);
+
+    const timer = setTimeout(() => {
+      finish(null);
+    }, timeoutMs);
+  });
+}
+
 async function load_bin() {
-let selectedFile = 'rexhen.bin';
-if (typeof window.getSelectedPayloadFile === 'function') {
-  selectedFile = window.getSelectedPayloadFile();
-} else if (typeof localStorage !== 'undefined' && localStorage.getItem("ps4_payload_choice")) {
-  selectedFile = localStorage.getItem("ps4_payload_choice");
-}
+  let selectedFile = null;
 
-if (!selectedFile.endsWith('.bin') && !selectedFile.endsWith('.elf')) {
-  selectedFile += '.bin';
-}
+  if (typeof window.getSelectedPayloadFile === "function") {
+    selectedFile = window.getSelectedPayloadFile();
+  }
 
-const payloadPath = `src/ps4/${selectedFile}`;
-logger.info(`Loading payload binary: ${payloadPath}`);
+  if (!selectedFile) {
+    logger.info("Waiting for user to select a payload...");
+    selectedFile = await waitForPayloadSelection();
+  }
+  if (!selectedFile) {
+    logger.error("No payload selected (timeout). Skipping load_bin().");
+    return;
+  }
 
-const bin_u8 = await load_file(payloadPath);
+  /* ✅ دعم .bin و .elf */
+  if (!selectedFile.endsWith(".bin") && !selectedFile.endsWith(".elf")) {
+    selectedFile += ".bin";
+  }
+
+  const payloadPath = `src/ps4/${selectedFile}`;
+  logger.info(`Loading payload binary: ${payloadPath}`);
+
+  const bin_u8 = await load_file(payloadPath);
 
   const size = bin_u8.length.alignUp(PAGE_SIZE);
   const prot = PROT_READ | PROT_WRITE | PROT_EXEC;
