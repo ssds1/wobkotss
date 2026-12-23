@@ -13,6 +13,7 @@ src/ps4/payload.bin
 src/ps4/arabic.bin
 src/ps4/nexHEN.bin
 src/ps4/nexHEN-PS4.elf
+src/ps4/rehen bin
 
 NETWORK:
 *
