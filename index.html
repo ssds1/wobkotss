@@ -139,8 +139,8 @@
       }
 
       /* --- ألوان الأزرار المخصصة --- */
-      #btn-goldhen-bin { border-color: #00a8ff; color: #00a8ff; }
-      #btn-goldhen-bin.active { background: rgba(0, 168, 255, 0.2); box-shadow: 0 0 10px #00a8ff; color: #fff; border-color: #00a8ff; }
+      #btn-payload-bin { border-color: #00a8ff; color: #00a8ff; }
+      #btn-payload-bin.active { background: rgba(0, 168, 255, 0.2); box-shadow: 0 0 10px #00a8ff; color: #fff; border-color: #00a8ff; }
 
       #btn-arabic-bin { border-color: #ff0055; color: #ff0055; }
       #btn-arabic-bin.active { background: rgba(255, 0, 85, 0.2); box-shadow: 0 0 10px #ff0055; color: #fff; border-color: #ff0055; }
@@ -255,8 +255,8 @@
       <div class="control-bar">
         <span>PAYLOAD: <strong id="active-payload-label" style="color: var(--accent-yellow);">—</strong></span>
         <div class="btn-group">
-          <!-- لا يوجد active افتراضي → المستخدم لازم يختار بنفسه -->
-          <button type="button" tabindex="0" id="btn-goldhen-bin" class="cyber-btn" onclick="pickPayload('goldhen', 'goldhen.bin')">goldhen.bin</button>
+          <!-- NOTE: لا يوجد active افتراضي → المستخدم لازم يختار بنفسه -->
+          <button type="button" tabindex="0" id="btn-payload-bin" class="cyber-btn" onclick="pickPayload('payload', 'payload.bin')">payload.bin</button>
           <button type="button" tabindex="0" id="btn-arabic-bin" class="cyber-btn" onclick="pickPayload('arabic', 'arabic.bin')">arabic.bin</button>
           <button type="button" tabindex="0" id="btn-nexHEN-bin" class="cyber-btn" onclick="pickPayload('nexHEN', 'nexHEN.bin')">nexHEN.bin</button>
           <button type="button" tabindex="0" id="btn-nexHEN-elf" class="cyber-btn" onclick="pickPayload('nexHEN-PS4', 'nexHEN-PS4.elf')">nexHEN-PS4.elf</button>
@@ -328,7 +328,6 @@
         try {
           localStorage.setItem("ps4_payload_choice", choice);
           localStorage.setItem("ps4_payload_file", file);
-          sessionStorage.setItem("ps4_payload_picked", "1");
         } catch (e) {}
 
         if (typeof window.setPayloadChoice === "function") {
@@ -401,12 +400,11 @@
         appCache.addEventListener("error", () => { updateStatusLabel(); appendLog("[CACHE] Error caching files (check cache.appcache paths)."); });
       })();
 
-      /* لا اختيار تلقائي — إلا المستخدم ختار سابقاً (فـ هاد الجلسة)، نوريوه */
+      /* لا اختيار تلقائي — إلا المستخدم ختار سابقاً، نوريوه */
       try {
-        const pickedThisSession = sessionStorage.getItem("ps4_payload_picked") === "1";
         const savedChoice = localStorage.getItem("ps4_payload_choice");
         const savedFile = localStorage.getItem("ps4_payload_file");
-        if (pickedThisSession && savedChoice && savedFile) {
+        if (savedChoice && savedFile) {
           syncPayloadUI(savedChoice, savedFile);
         } else {
           clearPayloadUI();
